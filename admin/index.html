@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin panel | Turk Tili</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A0%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+  <div id="loginView" class="login-view">
+    <form class="login-card" id="loginForm">
+      <div class="login-logo">🌿</div>
+      <h1>Admin panel</h1>
+      <p class="login-sub">Turk Tili kurslari kontentini boshqarish</p>
+      <label>
+        <span>Email</span>
+        <input type="email" id="loginEmail" autocomplete="username" required placeholder="admin@misol.uz">
+      </label>
+      <label>
+        <span>Parol</span>
+        <input type="password" id="loginPassword" autocomplete="current-password" required placeholder="Parolingiz">
+      </label>
+      <p class="form-error" id="loginError" role="alert"></p>
+      <button class="btn" type="submit" id="loginButton">Kirish</button>
+      <a class="back-link" href="../">← Saytga qaytish</a>
+    </form>
+  </div>
+
+  <div id="appView" class="app-view" hidden>
+    <aside class="sidebar">
+      <div class="sidebar-brand"><span>🌿</span><div><strong>Turk Tili</strong><small>Admin panel</small></div></div>
+      <nav class="side-nav" aria-label="Admin bo'limlari">
+        <button type="button" class="active" data-tab="courses"><span>📚</span> Kurslar</button>
+        <button type="button" data-tab="teachers"><span>👩‍🏫</span> O'qituvchilar</button>
+        <button type="button" data-tab="reviews"><span>💬</span> Fikrlar</button>
+        <button type="button" data-tab="content"><span>✏️</span> Sayt matnlari</button>
+        <button type="button" data-tab="media"><span>🖼️</span> Rasmlar</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <a href="../" target="_blank" rel="noopener">↗ Saytni ko'rish</a>
+        <button type="button" id="logoutButton">Chiqish</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div><h1 id="pageTitle">Kurslar</h1><p id="pageSubtitle">Kurslar va narxlarni boshqaring</p></div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-light" id="refreshButton">↻ Yangilash</button>
+          <button type="button" class="btn" id="addButton">+ Qo'shish</button>
+        </div>
+      </header>
+
+      <section class="admin-section" id="tab-courses">
+        <div id="coursesList" class="item-list"></div>
+      </section>
+      <section class="admin-section" id="tab-teachers" hidden>
+        <div id="teachersList" class="item-list"></div>
+      </section>
+      <section class="admin-section" id="tab-reviews" hidden>
+        <div id="reviewsList" class="item-list"></div>
+      </section>
+      <section class="admin-section" id="tab-content" hidden>
+        <form id="contentForm" class="content-form"></form>
+      </section>
+      <section class="admin-section" id="tab-media" hidden>
+        <div class="panel media-panel">
+          <h2>Hero rasm</h2>
+          <p>Landing page bosh qismida ko'rinadigan rasm. Rasm yuklangandan keyin avtomatik saqlanadi va saytda ko'rinadi.</p>
+          <div class="media-row">
+            <div class="media-preview" id="heroPreview">Rasm tanlanmagan</div>
+            <div class="media-controls">
+              <label class="file-btn">Rasm yuklash<input type="file" id="heroFile" accept="image/*" hidden></label>
+              <input type="text" id="heroImageUrl" placeholder="Yoki rasm URL manzili">
+              <button type="button" class="btn btn-light" id="saveHeroUrl">URL ni saqlash</button>
+              <button type="button" class="btn btn-light danger-text" id="clearHero">Rasmni o'chirish</button>
+            </div>
+          </div>
+          <p class="hint">O'qituvchi va o'quvchi rasmlari ularni tahrirlash oynasida yuklanadi.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 id="modalTitle">Tahrirlash</h2>
+        <button type="button" class="icon-btn" id="modalClose" aria-label="Yopish">×</button>
+      </div>
+      <form id="itemForm"></form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/defaults.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/admin.js"></script>
+</body>
+</html>

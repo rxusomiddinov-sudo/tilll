@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Turk Tili Kurslari | B1 – B2 – C1</title>
+  <meta name="description" content="Turk tili bo'yicha online va offline kurslar. Noldan B1, B2 va C1 darajagacha, 3 oyda sertifikat imtihoniga tayyorgarlik. Birinchi dars bepul.">
+  <meta property="og:title" content="Turk Tili Kurslari | B1 – B2 – C1">
+  <meta property="og:description" content="Turk tili bo'yicha online va offline kurslar. Birinchi dars bepul.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div class="page-glow" aria-hidden="true"></div>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Turk Tili bosh sahifa">
+        <span class="brand-mark" aria-hidden="true">🌿</span>
+        <span data-bind="brand">Turk Tili</span>
+      </a>
+      <nav class="main-nav" id="mainNav" aria-label="Asosiy menyu">
+        <a href="#afzalliklar">Afzalliklar</a>
+        <a href="#kurslar">Kurslar</a>
+        <a href="#oqituvchilar">O'qituvchilar</a>
+        <a href="#markaz">Markaz</a>
+        <a href="#fikrlar">Fikrlar</a>
+        <a href="#aloqa">Aloqa</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-small" href="#yozilish" data-bind="headerCta">Yozilish</a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menyuni ochish" aria-expanded="false" aria-controls="mainNav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy reveal">
+          <span class="eyebrow" data-bind="heroTag">🇹🇷 Online va offline kurs</span>
+          <h1><span data-bind="heroTitle">Turk tili –</span><br><em data-bind="heroAccent">siz kutgan natija!</em></h1>
+          <p class="hero-lead" data-bind="heroLead">Noldan boshlab B1, B2 va C1 darajagacha. 3 oy ichida sertifikat imtihoniga tayyorgarlik – tajribali ustoz bilan.</p>
+          <div class="hero-actions">
+            <a class="btn btn-lg" id="heroPrimary" href="https://t.me/Language_time883" target="_blank" rel="noopener">Birinchi dars bepul</a>
+            <a class="btn btn-ghost btn-lg" id="heroSecondary" href="#narxlar">Narxlarni ko'rish</a>
+          </div>
+          <div class="hero-note"><span class="pulse-dot" aria-hidden="true"></span> Individual e'tibor · Amaliy darslar · Real natija</div>
+        </div>
+        <div class="hero-visual reveal">
+          <div class="visual-back" aria-hidden="true"></div>
+          <div class="visual-card">
+            <div class="hero-photo" id="heroPhoto" hidden><img id="heroPhotoImg" src="" alt="Turk Tili o'quv markazi"></div>
+            <div class="stats-grid" id="statsGrid"></div>
+            <div class="visual-footer">
+              <div class="flag" aria-hidden="true">🇹🇷</div>
+              <div>
+                <strong data-bind="footerNote">Turk Tili Kurslari – B1 · B2 · C1</strong>
+                <span>Online va offline format</span>
+              </div>
+            </div>
+          </div>
+          <div class="floating-badge floating-badge-one" aria-hidden="true">B1 · B2 · C1</div>
+          <div class="floating-badge floating-badge-two" aria-hidden="true">✨ Birinchi dars bepul</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="afzalliklar">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="kicker">Nega biz?</span>
+          <h2 data-bind="advantagesTitle">Nega aynan biz?</h2>
+          <p data-bind="advantagesSubtitle">Muntazam darslar – maqsad sari ishonchli qadam.</p>
+        </div>
+        <div class="grid grid-4" id="advantagesGrid"></div>
+      </div>
+    </section>
+
+    <section class="section section-tint" id="kurslar">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="kicker">Kurslar</span>
+          <h2 data-bind="coursesTitle">Kurs narxlari</h2>
+          <p data-bind="coursesSubtitle">Birinchi dars – bepul. Qulay narxlar, aniq natija.</p>
+        </div>
+        <div class="grid grid-2 price-grid" id="coursesGrid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="jarayon">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="kicker">O'qitish jarayoni</span>
+          <h2 data-bind="stepsTitle">Kurs qanday o'tadi?</h2>
+          <p data-bind="stepsSubtitle">Noldan imtihongacha – 3 ta aniq qadam.</p>
+        </div>
+        <div class="steps" id="stepsList"></div>
+      </div>
+    </section>
+
+    <section class="section section-tint" id="oqituvchilar">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="kicker">Jamoa</span>
+          <h2 data-bind="teachersTitle">O'qituvchilar</h2>
+          <p data-bind="teachersSubtitle">Har bir o'quvchiga individual e'tibor va tushunarli tushuntirish.</p>
+        </div>
+        <div class="grid grid-3" id="teachersGrid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="markaz">
+      <div class="container about-inner">
+        <div class="about-copy reveal">
+          <span class="kicker">Markaz haqida</span>
+          <h2 data-bind="aboutTitle">Markaz haqida</h2>
+          <p data-bind="aboutText"></p>
+          <a class="text-link" id="resultsInline" href="https://t.me/languagezuhraturk" target="_blank" rel="noopener">O'quvchilar natijalarini ko'rish <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="about-panel reveal">
+          <div class="about-item"><span class="about-icon">🎯</span><div><strong>Maqsad</strong><p>Noldan B1, B2 va C1 darajagacha yetkazish.</p></div></div>
+          <div class="about-item"><span class="about-icon">📚</span><div><strong>Yondashuv</strong><p>Grammatika va so'zlashuvni birgalikda o'rganish.</p></div></div>
+          <div class="about-item"><span class="about-icon">🗓️</span><div><strong>Jadval</strong><p>3 oy ichida sertifikat imtihoniga tayyorgarlik.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tint" id="fikrlar">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="kicker">O'quvchilar fikrlari</span>
+          <h2 data-bind="reviewsTitle">O'quvchilar fikrlari</h2>
+          <p data-bind="reviewsSubtitle">O'quvchilarimizning sertifikat va fikrlarini Telegram kanalimizda ko'ring.</p>
+        </div>
+        <div class="grid grid-3" id="reviewsGrid"></div>
+        <div class="center-action reveal">
+          <a class="btn btn-outline" id="resultsButton" href="https://t.me/languagezuhraturk" target="_blank" rel="noopener">Natijalarni ko'rish</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section signup-section" id="yozilish">
+      <div class="container signup-inner reveal">
+        <div class="signup-copy">
+          <h2 data-bind="signupTitle">Birinchi dars bepul!</h2>
+          <p data-bind="signupText">Ismingiz va telefon raqamingizni qoldiring – Telegram orqali siz bilan bog'lanamiz.</p>
+        </div>
+        <form class="signup-form" id="signupForm" novalidate>
+          <label>
+            <span>Ismingiz</span>
+            <input type="text" id="signupName" name="name" placeholder="Ismingiz" autocomplete="name" required>
+          </label>
+          <label>
+            <span>Telefon raqamingiz</span>
+            <input type="tel" id="signupPhone" name="phone" placeholder="+998 __ ___ __ __" autocomplete="tel" required>
+          </label>
+          <label>
+            <span>Daraja</span>
+            <select id="signupLevel" name="level">
+              <option value="Noldan">Noldan</option>
+              <option value="B1">B1</option>
+              <option value="B2">B2</option>
+              <option value="C1">C1</option>
+            </select>
+          </label>
+          <button class="btn btn-lg" type="submit">Telegramda yuborish</button>
+          <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="section" id="aloqa">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="kicker">Aloqa</span>
+          <h2 data-bind="contactTitle">Aloqa</h2>
+          <p data-bind="contactSubtitle">Savollaringiz bormi? Biz bilan bog'laning yoki birinchi bepul darsga yoziling.</p>
+        </div>
+        <div class="grid grid-3" id="contactGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="brand footer-brand"><span class="brand-mark" aria-hidden="true">🌿</span><span data-bind="footerNote">Turk Tili Kurslari – B1 · B2 · C1</span></div>
+        <p class="footer-sub">Online va offline kurslar · Birinchi dars bepul</p>
+      </div>
+      <div class="footer-links">
+        <a id="footerTelegram" href="https://t.me/Language_time883" target="_blank" rel="noopener">Telegram</a>
+        <a id="footerInstagram" href="https://www.instagram.com/turktili_kurslari_" target="_blank" rel="noopener">Instagram</a>
+        <a id="footerResults" href="https://t.me/languagezuhraturk" target="_blank" rel="noopener">Natijalar</a>
+      </div>
+      <p class="footer-copy">© <span id="year"></span> Turk Tili Kurslari</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/defaults.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

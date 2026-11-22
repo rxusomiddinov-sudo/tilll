@@ -1,0 +1,10 @@
+assets/js/config.js
+.env
+.env.*
+node_modules/
+.vercel/
+*.log
+.DS_Store
+Thumbs.db
+prompt.txt
+*182924.png
