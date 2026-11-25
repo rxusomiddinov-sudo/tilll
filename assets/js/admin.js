@@ -7,7 +7,8 @@
     teachers: { title: "O'qituvchilar", subtitle: "O'qituvchilar ma'lumotlari va rasmlari" },
     reviews: { title: 'Fikrlar', subtitle: "O'quvchilar fikrlari va sharhlari" },
     content: { title: 'Sayt matnlari', subtitle: 'Landing page matnlari va kontakt ma\'lumotlari' },
-    media: { title: 'Rasmlar', subtitle: 'Hero qismi rasmini boshqarish' }
+    media: { title: 'Rasmlar', subtitle: 'Hero qismi rasmini boshqarish' },
+    admins: { title: 'Adminlar', subtitle: 'Sayt boshqaruvchilarini qo\'shish va o\'chirish' }
   };
 
   var configs = {
@@ -89,7 +90,7 @@
     ]}
   ];
 
-  var state = { tab: 'courses', content: defaults.content, editing: null };
+  var state = { tab: 'courses', content: defaults.content, editing: null, role: null };
 
   function $(id) { return document.getElementById(id); }
 
@@ -122,7 +123,22 @@
   function showApp() {
     $('loginView').hidden = true;
     $('appView').hidden = false;
+    $('adminsNav').hidden = state.role !== 'superadmin';
+    if (state.tab === 'admins' && state.role !== 'superadmin') state.tab = 'courses';
     loadAll();
+  }
+
+  async function initApp() {
+    var token = await authToken();
+    var role = await api.currentRole(token);
+    if (!role) {
+      api.signOut();
+      $('loginError').textContent = 'Sizda admin huquqi yo\'q. Superadmin bilan bog\'laning.';
+      showLogin();
+      return;
+    }
+    state.role = role;
+    showApp();
   }
 
   function setTab(tab) {
@@ -133,10 +149,11 @@
     Object.keys(pages).forEach(function (name) { $('tab-' + name).hidden = name !== tab; });
     $('pageTitle').textContent = pages[tab].title;
     $('pageSubtitle').textContent = pages[tab].subtitle;
-    $('addButton').hidden = !configs[tab];
+    $('addButton').hidden = !configs[tab] && tab !== 'admins';
     if (configs[tab]) loadList(tab);
     if (tab === 'content') renderContentForm(state.content);
     if (tab === 'media') renderHeroMedia(state.content);
+    if (tab === 'admins') loadAdmins();
   }
 
   function listMeta(tab, row) {
@@ -179,6 +196,38 @@
       var token = await authToken();
       var rows = await api.list(configs[tab].table, token);
       renderList(tab, rows || []);
+    } catch (error) {
+      node.innerHTML = '<div class="empty-list">Yuklab bo\'lmadi: ' + escapeHtml(error.message) + '</div>';
+    }
+  }
+
+  function renderAdmins(rows, viewerId) {
+    var node = $('adminsList');
+    if (!rows.length) {
+      node.innerHTML = '<div class="empty-list">Hozircha admin yo\'q. "Qo\'shish" tugmasi bilan yangi admin yarating.</div>';
+      return;
+    }
+    node.innerHTML = rows.map(function (row) {
+      var isSuper = row.role === 'superadmin';
+      var canDelete = row.user_id !== viewerId;
+      var created = row.created_at ? new Date(row.created_at).toLocaleString('uz-UZ') : '';
+      return '<article class="item-card"><div class="item-main"><div class="item-title">' +
+        escapeHtml(row.email || 'Nomsiz') +
+        '<span class="pill' + (isSuper ? ' super' : '') + '">' + (isSuper ? 'Superadmin' : 'Admin') + '</span>' +
+        '</div><div class="item-meta">' + escapeHtml(created) + '</div></div><div class="item-actions">' +
+        (canDelete ? '<button type="button" class="icon-btn remove" data-action="delete" data-id="' +
+          escapeHtml(row.user_id) + '" aria-label="O\'chirish">🗑️</button>' : '') +
+        '</div></article>';
+    }).join('');
+  }
+
+  async function loadAdmins() {
+    var node = $('adminsList');
+    node.innerHTML = '<div class="empty-list">Yuklanmoqda...</div>';
+    try {
+      var token = await authToken();
+      var data = await api.listAdmins(token);
+      renderAdmins(data.admins || [], data.viewer_id);
     } catch (error) {
       node.innerHTML = '<div class="empty-list">Yuklab bo\'lmadi: ' + escapeHtml(error.message) + '</div>';
     }
@@ -250,6 +299,41 @@
   function closeModal() {
     $('modal').hidden = true;
     state.editing = null;
+  }
+
+  function openAdminModal() {
+    state.editing = { tab: 'admins', id: null };
+    $('modalTitle').textContent = 'Yangi admin qo\'shish';
+    $('itemForm').innerHTML =
+      '<label class="form-row"><span>Email</span><input type="email" data-key="email" required autocomplete="off" placeholder="admin@misol.uz"></label>' +
+      '<label class="form-row"><span>Parol (kamida 6 belgi)</span><input type="password" data-key="password" minlength="6" autocomplete="new-password" required></label>' +
+      '<label class="form-row"><span>Huquq</span><select data-key="role"><option value="admin">Admin</option>' +
+      '<option value="superadmin">Superadmin</option></select></label>' +
+      '<p class="hint">Admin kontentni boshqaradi. Superadmin esa adminlarni ham qo\'shadi va o\'chiradi.</p>' +
+      '<div class="modal-actions"><button type="button" class="btn btn-light" id="modalCancel">Bekor qilish</button>' +
+      '<button type="submit" class="btn">Qo\'shish</button></div>';
+    $('modal').hidden = false;
+    $('modalCancel').addEventListener('click', closeModal);
+  }
+
+  async function submitAdminForm() {
+    var form = $('itemForm');
+    var payload = {
+      email: form.querySelector('[data-key="email"]').value.trim(),
+      password: form.querySelector('[data-key="password"]').value,
+      role: form.querySelector('[data-key="role"]').value
+    };
+    var button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      var token = await authToken();
+      await api.createAdmin(payload, token);
+      closeModal();
+      toast('Admin qo\'shildi.');
+      loadAdmins();
+    } finally {
+      button.disabled = false;
+    }
   }
 
   function collect(form, fields) {
@@ -342,7 +426,7 @@
       try {
         await api.signIn($('loginEmail').value.trim(), $('loginPassword').value);
         $('loginForm').reset();
-        showApp();
+        await initApp();
       } catch (error) {
         $('loginError').textContent = error.message;
       } finally {
@@ -362,11 +446,24 @@
 
     $('refreshButton').addEventListener('click', function () {
       if (state.tab === 'content' || state.tab === 'media') loadAll();
+      else if (state.tab === 'admins') loadAdmins();
       else if (configs[state.tab]) loadList(state.tab);
     });
 
     $('addButton').addEventListener('click', function () {
-      if (configs[state.tab]) openModal(state.tab, null);
+      if (state.tab === 'admins') openAdminModal();
+      else if (configs[state.tab]) openModal(state.tab, null);
+    });
+
+    $('tab-admins').addEventListener('click', function (event) {
+      var button = event.target.closest('button[data-action="delete"]');
+      if (!button || !window.confirm('Haqiqatan ham bu adminni o\'chirishni xohlaysizmi?')) return;
+      authToken().then(function (token) {
+        return api.removeAdmin(button.getAttribute('data-id'), token);
+      }).then(function () {
+        toast('Admin o\'chirildi.');
+        loadAdmins();
+      }).catch(function (error) { toast(error.message, true); });
     });
 
     document.querySelectorAll('#tab-courses, #tab-teachers, #tab-reviews').forEach(function (section) {
@@ -401,6 +498,11 @@
     $('itemForm').addEventListener('submit', async function (event) {
       event.preventDefault();
       if (!state.editing) return;
+      if (state.editing.tab === 'admins') {
+        try { await submitAdminForm(); }
+        catch (error) { toast(error.message, true); }
+        return;
+      }
       var tab = state.editing.tab;
       var config = configs[tab];
       var button = $('itemForm').querySelector('button[type="submit"]');
@@ -473,6 +575,9 @@
       saveContentValue({ hero_image: '' });
     });
 
-    api.accessToken().then(function (token) { if (token) showApp(); else showLogin(); });
+    initApp().catch(function (error) {
+      toast(error.message, true);
+      showLogin();
+    });
   });
 })();

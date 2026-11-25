@@ -129,6 +129,26 @@
     }, token);
   }
 
+  function currentRole(token) {
+    return request('/rest/v1/rpc/current_admin_role', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
+    }, token);
+  }
+
+  function listAdmins(token) {
+    return request('/api/admins', null, token);
+  }
+
+  function createAdmin(payload, token) {
+    return request('/api/admins', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    }, token);
+  }
+
+  function removeAdmin(userId, token) {
+    return request('/api/admins?user_id=' + encodeURIComponent(userId), { method: 'DELETE' }, token);
+  }
+
   function publicUrl(path) {
     return base() + '/storage/v1/object/public/' + config.storageBucket + '/' +
       String(path).split('/').map(encodeURIComponent).join('/');
@@ -163,6 +183,10 @@
     remove: remove,
     getContent: getContent,
     saveContent: saveContent,
+    currentRole: currentRole,
+    listAdmins: listAdmins,
+    createAdmin: createAdmin,
+    removeAdmin: removeAdmin,
     uploadImage: uploadImage,
     publicUrl: publicUrl
   };

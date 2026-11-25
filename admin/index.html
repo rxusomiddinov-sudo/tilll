@@ -37,6 +37,7 @@
         <button type="button" data-tab="reviews"><span>💬</span> Fikrlar</button>
         <button type="button" data-tab="content"><span>✏️</span> Sayt matnlari</button>
         <button type="button" data-tab="media"><span>🖼️</span> Rasmlar</button>
+        <button type="button" data-tab="admins" id="adminsNav" hidden><span>🛡️</span> Adminlar</button>
       </nav>
       <div class="sidebar-bottom">
         <a href="../" target="_blank" rel="noopener">↗ Saytni ko'rish</a>
@@ -64,6 +65,9 @@
       </section>
       <section class="admin-section" id="tab-content" hidden>
         <form id="contentForm" class="content-form"></form>
+      </section>
+      <section class="admin-section" id="tab-admins" hidden>
+        <div id="adminsList" class="item-list"></div>
       </section>
       <section class="admin-section" id="tab-media" hidden>
         <div class="panel media-panel">

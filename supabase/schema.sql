@@ -77,10 +77,40 @@ create table if not exists public.reviews (
   created_at timestamptz default now()
 );
 
+create table if not exists public.admin_users (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  email text,
+  role text not null default 'admin' check (role in ('admin', 'superadmin')),
+  created_at timestamptz default now()
+);
+
+create or replace function public.is_admin()
+returns boolean language sql security definer set search_path = public stable as $$
+  select exists (select 1 from public.admin_users where user_id = auth.uid());
+$$;
+
+create or replace function public.is_superadmin()
+returns boolean language sql security definer set search_path = public stable as $$
+  select exists (select 1 from public.admin_users where user_id = auth.uid() and role = 'superadmin');
+$$;
+
+create or replace function public.current_admin_role()
+returns text language sql security definer set search_path = public stable as $$
+  select role from public.admin_users where user_id = auth.uid() limit 1;
+$$;
+
+revoke all on function public.is_admin() from public;
+revoke all on function public.is_superadmin() from public;
+revoke all on function public.current_admin_role() from public;
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.is_superadmin() to authenticated;
+grant execute on function public.current_admin_role() to authenticated;
+
 alter table public.site_content enable row level security;
 alter table public.courses enable row level security;
 alter table public.teachers enable row level security;
 alter table public.reviews enable row level security;
+alter table public.admin_users enable row level security;
 
 drop policy if exists "site_content_public_read" on public.site_content;
 create policy "site_content_public_read" on public.site_content
@@ -88,7 +118,7 @@ create policy "site_content_public_read" on public.site_content
 
 drop policy if exists "site_content_admin_all" on public.site_content;
 create policy "site_content_admin_all" on public.site_content
-  for all to authenticated using (true) with check (true);
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 drop policy if exists "courses_public_read" on public.courses;
 create policy "courses_public_read" on public.courses
@@ -96,7 +126,7 @@ create policy "courses_public_read" on public.courses
 
 drop policy if exists "courses_admin_all" on public.courses;
 create policy "courses_admin_all" on public.courses
-  for all to authenticated using (true) with check (true);
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 drop policy if exists "teachers_public_read" on public.teachers;
 create policy "teachers_public_read" on public.teachers
@@ -104,7 +134,7 @@ create policy "teachers_public_read" on public.teachers
 
 drop policy if exists "teachers_admin_all" on public.teachers;
 create policy "teachers_admin_all" on public.teachers
-  for all to authenticated using (true) with check (true);
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 drop policy if exists "reviews_public_read" on public.reviews;
 create policy "reviews_public_read" on public.reviews
@@ -112,10 +142,19 @@ create policy "reviews_public_read" on public.reviews
 
 drop policy if exists "reviews_admin_all" on public.reviews;
 create policy "reviews_admin_all" on public.reviews
-  for all to authenticated using (true) with check (true);
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "admin_users_read_self" on public.admin_users;
+create policy "admin_users_read_self" on public.admin_users
+  for select to authenticated using (user_id = auth.uid() or public.is_superadmin());
+
+drop policy if exists "admin_users_superadmin_all" on public.admin_users;
+create policy "admin_users_superadmin_all" on public.admin_users
+  for all to authenticated using (public.is_superadmin()) with check (public.is_superadmin());
 
 grant select on public.site_content, public.courses, public.teachers, public.reviews to anon;
 grant all on public.site_content, public.courses, public.teachers, public.reviews to authenticated;
+grant select, insert, update, delete on public.admin_users to authenticated;
 
 insert into storage.buckets (id, name, public)
 values ('media', 'media', true)
@@ -127,15 +166,15 @@ create policy "media_public_read" on storage.objects
 
 drop policy if exists "media_admin_insert" on storage.objects;
 create policy "media_admin_insert" on storage.objects
-  for insert to authenticated with check (bucket_id = 'media');
+  for insert to authenticated with check (bucket_id = 'media' and public.is_admin());
 
 drop policy if exists "media_admin_update" on storage.objects;
 create policy "media_admin_update" on storage.objects
-  for update to authenticated using (bucket_id = 'media') with check (bucket_id = 'media');
+  for update to authenticated using (bucket_id = 'media' and public.is_admin()) with check (bucket_id = 'media' and public.is_admin());
 
 drop policy if exists "media_admin_delete" on storage.objects;
 create policy "media_admin_delete" on storage.objects
-  for delete to authenticated using (bucket_id = 'media');
+  for delete to authenticated using (bucket_id = 'media' and public.is_admin());
 
 insert into public.site_content (
   id, brand, hero_tag, hero_title, hero_accent, hero_lead, hero_image,
