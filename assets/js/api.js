@@ -37,6 +37,15 @@
     return parse(await fetch(base() + path, Object.assign({}, options, { headers: headers })));
   }
 
+  async function ownRequest(path, options, token) {
+    if (!configured()) throw new Error('Supabase kalitlari kiritilmagan.');
+    var headers = Object.assign({
+      Authorization: 'Bearer ' + (token || ''),
+      'Content-Type': 'application/json'
+    }, (options && options.headers) || {});
+    return parse(await fetch(path, Object.assign({}, options, { headers: headers })));
+  }
+
   function session() {
     try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); }
     catch (e) { return null; }
@@ -136,17 +145,17 @@
   }
 
   function listAdmins(token) {
-    return request('/api/admins', null, token);
+    return ownRequest('/api/admins', null, token);
   }
 
   function createAdmin(payload, token) {
-    return request('/api/admins', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    return ownRequest('/api/admins', {
+      method: 'POST', body: JSON.stringify(payload)
     }, token);
   }
 
   function removeAdmin(userId, token) {
-    return request('/api/admins?user_id=' + encodeURIComponent(userId), { method: 'DELETE' }, token);
+    return ownRequest('/api/admins?user_id=' + encodeURIComponent(userId), { method: 'DELETE' }, token);
   }
 
   function publicUrl(path) {
